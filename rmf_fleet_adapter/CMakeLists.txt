@@ -139,6 +139,7 @@ if (BUILD_TESTING)
       test/tasks/test_Delivery.cpp
       test/tasks/test_Loop.cpp
       test/test_Task.cpp
+      test/test_TaskStatePhasesJson.cpp
     TIMEOUT 300
   )
   target_include_directories(test_rmf_fleet_adapter
@@ -164,6 +165,7 @@ if (BUILD_TESTING)
       rmf_fleet_adapter
       rmf_utils::rmf_utils
       rmf_api_msgs::rmf_api_msgs
+      nlohmann_json::nlohmann_json
       nlohmann_json_schema_validator::validator
   )
 

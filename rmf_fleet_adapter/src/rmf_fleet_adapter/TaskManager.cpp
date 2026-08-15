@@ -17,6 +17,7 @@
 
 #include "TaskManager.hpp"
 #include "log_to_json.hpp"
+#include "task_state_phase.hpp"
 
 #include <rmf_task/requests/ChargeBattery.hpp>
 #include <rmf_task/requests/Clean.hpp>
@@ -309,7 +310,7 @@ nlohmann::json& copy_phase_data(
   const auto& tag = *snapshot.tag();
   const auto& header = tag.header();
   const auto id = tag.id();
-  auto& phase_state = phases[std::to_string(id)];
+  auto& phase_state = rmf_fleet_adapter::task_state_phase(phases, id);
   phase_state["id"] = id;
   phase_state["category"] = header.category();
   phase_state["detail"] = header.detail();
@@ -378,7 +379,7 @@ void copy_phase_data(
   const rmf_task::Phase::Pending& pending)
 {
   const auto id = pending.tag()->id();
-  auto& phase = phases[std::to_string(id)];
+  auto& phase = rmf_fleet_adapter::task_state_phase(phases, id);
   phase["id"] = id;
 
   const auto& header = pending.tag()->header();
@@ -537,7 +538,8 @@ void TaskManager::ActiveTask::publish_task_state(TaskManager& mgr)
 
   for (const auto& [phase, skip_info] : _skip_info_map)
   {
-    auto& skip_requests = phases[phase]["skip_requests"];
+    auto& skip_requests =
+      rmf_fleet_adapter::task_state_phase(phases, phase)["skip_requests"];
     for (const auto& s : {&skip_info.active_skips, &skip_info.removed_skips})
     {
       for (const auto& [token, msg] : *s)
